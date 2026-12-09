@@ -46,4 +46,18 @@ public class ApartmentService {
         }
         return totalRooms;
     }
+
+    public boolean updateRoomBeds(int apartmentId, int roomId, int newBedsCount) {
+        Apartment apartment = findApartmentById(apartmentId);
+        if (apartment == null) {
+            return false;
+        }
+        Room room = apartment.findRoomById(roomId);
+        if (room == null) {
+            return false;
+        }
+    room.setBedsCount(newBedsCount);
+        return true;
+    }
+
 }

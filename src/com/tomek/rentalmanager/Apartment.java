@@ -54,4 +54,13 @@ public class Apartment {
     public int calculateRoomsCount() {
         return rooms.size();
     }
+    public Room findRoomById(int id) {
+        for (Room room : rooms) {
+            if (room.getId() == id) {
+                return room;
+            }
+        }
+        return null;
+    }
+
 }
