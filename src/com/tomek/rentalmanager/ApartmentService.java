@@ -13,7 +13,7 @@ public class ApartmentService {
     public int calculateTotalBeds() {
         int totalBeds = 0;
         for (Apartment apartment : apartments) {
-            totalBeds += apartment.getBedsCount();
+            totalBeds += apartment.calculateBedsCount();
         }
         return totalBeds;
     }
@@ -39,12 +39,11 @@ public class ApartmentService {
         return new ArrayList<>(apartments);
     }
 
-    public boolean updateApartmentBeds(int id, int newBedsCount) {
-        Apartment apartment = findApartmentById(id);
-        if (apartment != null) {
-            apartment.setBedsCount(newBedsCount);
-            return true;
+    public int calculateTotalRooms() {
+        int totalRooms = 0;
+        for (Apartment apartment : apartments) {
+            totalRooms += apartment.calculateRoomsCount();
         }
-        return false;
+        return totalRooms;
     }
 }

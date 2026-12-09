@@ -1,18 +1,22 @@
 package com.tomek.rentalmanager;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class Apartment {
     private int id;
     private String name;
     private String floor;
-    private int roomsCount;
-    private int bedsCount;
+    private List<Room> rooms = new ArrayList<>();
 
-    public Apartment(int id, String name, String floor, int roomsCount, int bedsCount) {
+    public Apartment(int id, String name, String floor) {
         this.id = id;
         this.name = name;
         this.floor = floor;
-        this.setBedsCount(bedsCount);
-        this.setRoomsCount(roomsCount);
+    }
+
+    public List<Room> getRooms() {
+        return new ArrayList<>(rooms);
     }
 
     public int getId() {
@@ -27,14 +31,6 @@ public class Apartment {
         return floor;
     }
 
-    public int getRoomsCount() {
-        return roomsCount;
-    }
-
-    public int getBedsCount() {
-        return bedsCount;
-    }
-
     public void setName(String name) {
         this.name = name;
     }
@@ -43,17 +39,19 @@ public class Apartment {
         this.floor = floor;
     }
 
-    public void setBedsCount(int bedsCount) {
-        if (bedsCount < 0) {
-            throw new IllegalArgumentException("Beds count cannot be negative");
-        }
-        this.bedsCount = bedsCount;
+    public void addRoom(Room room) {
+        rooms.add(room);
     }
 
-    public void setRoomsCount(int roomsCount) {
-        if (roomsCount < 0) {
-            throw new IllegalArgumentException("Rooms count cannot be negative");
+    public int calculateBedsCount() {
+        int totalBeds = 0;
+        for (Room room : rooms) {
+            totalBeds +=  room.getBedsCount();
         }
-        this.roomsCount = roomsCount;
+        return totalBeds;
+    }
+
+    public int calculateRoomsCount() {
+        return rooms.size();
     }
 }
