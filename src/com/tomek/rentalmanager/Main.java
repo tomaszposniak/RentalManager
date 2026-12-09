@@ -1,6 +1,5 @@
 package com.tomek.rentalmanager;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
@@ -11,21 +10,39 @@ public class Main {
         Apartment apartment3 = new Apartment(3, "Mieszkanie 3", "Piętro", 2, 7);
         Apartment apartment4 = new Apartment(4, "Mieszkanie 4", "Poddasze", 1, 4);
 
-        List<Apartment> apartments = new ArrayList<>();
-        apartments.add(apartment1);
-        apartments.add(apartment2);
-        apartments.add(apartment3);
-        apartments.add(apartment4);
+        ApartmentService apartmentService = new ApartmentService();
+        apartmentService.addApartment(apartment1);
+        apartmentService.addApartment(apartment2);
+        apartmentService.addApartment(apartment3);
+        apartmentService.addApartment(apartment4);
 
-        System.out.println("Total beds: " + calculateTotalBeds(apartments));
-    }
+        List<Apartment> apartments = apartmentService.getAllApartments();
 
-    public static int calculateTotalBeds(List<Apartment> apartments) {
-        int totalBeds = 0;
         for (Apartment apartment : apartments) {
-           totalBeds += apartment.getBedsCount();
+            System.out.println("ID: " + apartment.getId());
+            System.out.println("Nazwa: " + apartment.getName());
+            System.out.println("Piętro: " + apartment.getFloor());
+            System.out.println("Liczba pokoi: " + apartment.getRoomsCount());
+            System.out.println("Liczba łóżek: " + apartment.getBedsCount());
         }
-        return(totalBeds);
+        System.out.println();
+
+        boolean removed = apartmentService.removeApartmentById(99);
+        if (removed == true) {
+            System.out.println("Apartment was removed");
+        }  else {
+            System.out.println("Apartment was NOT removed");
+        }
+
+        Apartment foundApartment = apartmentService.findApartmentById(3);
+        if (foundApartment != null) {
+            System.out.println("Apartment found: " + foundApartment.getName());
+        } else {
+            System.out.println("Apartment not found");
+        }
+
+        int totalBeds = apartmentService.calculateTotalBeds();
+        System.out.println("Total Beds: " + totalBeds);
     }
     }
 
