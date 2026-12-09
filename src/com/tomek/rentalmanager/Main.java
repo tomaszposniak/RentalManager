@@ -24,25 +24,11 @@ public class Main {
             System.out.println("Piętro: " + apartment.getFloor());
             System.out.println("Liczba pokoi: " + apartment.getRoomsCount());
             System.out.println("Liczba łóżek: " + apartment.getBedsCount());
-        }
-        System.out.println();
+            System.out.println();
 
-        boolean removed = apartmentService.removeApartmentById(99);
-        if (removed == true) {
-            System.out.println("Apartment was removed");
-        }  else {
-            System.out.println("Apartment was NOT removed");
+            int totalBeds = apartmentService.calculateTotalBeds();
+            System.out.println("Total Beds: " + totalBeds);
         }
-
-        Apartment foundApartment = apartmentService.findApartmentById(3);
-        if (foundApartment != null) {
-            System.out.println("Apartment found: " + foundApartment.getName());
-        } else {
-            System.out.println("Apartment not found");
-        }
-
-        int totalBeds = apartmentService.calculateTotalBeds();
-        System.out.println("Total Beds: " + totalBeds);
     }
     }
 

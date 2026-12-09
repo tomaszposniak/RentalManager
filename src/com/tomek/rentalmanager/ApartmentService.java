@@ -38,4 +38,13 @@ public class ApartmentService {
     public List<Apartment> getAllApartments() {
         return new ArrayList<>(apartments);
     }
+
+    public boolean updateApartmentBeds(int id, int newBedsCount) {
+        Apartment apartment = findApartmentById(id);
+        if (apartment != null) {
+            apartment.setBedsCount(newBedsCount);
+            return true;
+        }
+        return false;
+    }
 }
