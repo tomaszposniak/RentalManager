@@ -61,4 +61,22 @@ public class ReservationService {
         }
         return true;
     }
+
+    public Reservation findReservationById(int id) {
+        for (Reservation reservation : reservations) {
+            if (reservation.getId() == id) {
+                return reservation;
+            }
+        }
+            return null;
+    }
+
+    public boolean cancelReservation(int id) {
+        Reservation reservation = findReservationById(id);
+        if (reservation != null) {
+            return reservations.remove(reservation);
+        }
+        return false;
+    }
+
    }

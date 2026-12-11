@@ -75,6 +75,32 @@ public class Main {
             reservationService.addReservation(reservation2);
             reservationService.addReservation(reservation3);
 
+            Reservation foundReservation = reservationService.findReservationById(2);
+            if (foundReservation != null) {
+                System.out.println("Nazwa gościa: " + foundReservation.getGuestName());
+            } else {
+                System.out.println("Reservation not found");
+            }
+
+            boolean cancelled = reservationService.cancelReservation(2);
+            if (cancelled) {
+                System.out.println("Reservation cancelled successfully");
+            } else {
+                System.out.println("Reservation not found");
+            }
+
+            boolean availableAfterCancellation = reservationService.isRoomAvailable(
+                    2,
+                    LocalDate.of(2026, 12, 20),
+                    LocalDate.of(2026, 12, 25)
+            );
+            if (availableAfterCancellation) {
+                System.out.println("Room is available after cancellation");
+            } else {
+                System.out.println("Room is NOT available after cancellation");
+            }
+
+
             // 8. Wyświetlamy rezerwacje
             List<Reservation> reservations =
                     reservationService.getAllReservations();
