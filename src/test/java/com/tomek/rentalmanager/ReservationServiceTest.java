@@ -37,4 +37,25 @@ public class ReservationServiceTest {
         });
         assertEquals(1, reservationService.getAllReservations().size());
     }
+
+    @Test
+    void shouldCancelReservation() {
+        ReservationService reservationService = new ReservationService();
+        Room room = new Room(1, "Test Room", 2);
+        Reservation reservation1 = new Reservation(1, "Jan Kowalski",
+                LocalDate.of(2026,12,15),
+                LocalDate.of(2026,12,20), room);
+
+        reservationService.addReservation(reservation1);
+        boolean cancelled = reservationService.cancelReservation(1);
+        assertEquals(0, reservationService.getAllReservations().size());
+        assertEquals(true, cancelled);
+    }
+
+    @Test
+    void shouldReturnFalseWhenCancellingNonExistingReservation() {
+        ReservationService reservationService = new ReservationService();
+        boolean cancelled = reservationService.cancelReservation(99);
+        assertEquals(false, cancelled);
+    }
 }
