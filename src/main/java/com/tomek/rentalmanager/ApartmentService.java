@@ -1,8 +1,10 @@
 package com.tomek.rentalmanager;
 
+import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
 public class ApartmentService {
     private List<Apartment> apartments = new ArrayList<>();
 
