@@ -66,4 +66,15 @@ public class ApartmentService {
         return true;
     }
 
+    public boolean updateApartment(int id, UpdateApartmentRequest updatedApartment) {
+        Apartment apartment = findApartmentById(id);
+        if (apartment == null) {
+            return false;
+        }
+        apartment.setName(updatedApartment.getName());
+        apartment.setFloor(updatedApartment.getFloor());
+        return true;
+    }
+
+
 }

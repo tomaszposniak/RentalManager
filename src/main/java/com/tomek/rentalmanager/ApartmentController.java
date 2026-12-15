@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PutMapping;
 
 
 @RestController
@@ -41,4 +42,16 @@ public class ApartmentController {
         }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
+
+    @PutMapping("/api/apartments/{id}")
+    public ResponseEntity<Void> updateApartment(
+            @PathVariable("id") int id,
+            @RequestBody UpdateApartmentRequest apartment) {
+        boolean updated = apartmentService.updateApartment(id, apartment);
+        if (!updated) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok().build();
+    }
+
 }
