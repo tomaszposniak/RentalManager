@@ -9,6 +9,11 @@ public class Apartment {
     private String floor;
     private List<Room> rooms = new ArrayList<>();
 
+    public Apartment() {
+
+    }
+
+
     public Apartment(int id, String name, String floor) {
         this.id = id;
         this.name = name;
@@ -63,4 +68,7 @@ public class Apartment {
         return null;
     }
 
+    public void setId(int id) {
+        this.id = id;
+    }
 }

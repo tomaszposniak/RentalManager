@@ -8,8 +8,12 @@ import java.util.List;
 public class ApartmentService {
     private List<Apartment> apartments = new ArrayList<>();
 
-    public void addApartment(Apartment apartment) {
-        apartments.add(apartment);
+    public boolean addApartment(Apartment apartment) {
+        if (findApartmentById(apartment.getId()) == null) {
+            apartments.add(apartment);
+            return true;
+        }
+        return false;
     }
 
     public int calculateTotalBeds() {

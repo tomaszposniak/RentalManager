@@ -5,6 +5,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.util.List;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.HttpStatus;
 
 
 @RestController
@@ -28,5 +31,14 @@ public class ApartmentController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(apartment);
+    }
+
+    @PostMapping("/api/apartments")
+    public ResponseEntity<Void> addApartment(@RequestBody Apartment apartment) {
+        boolean added = apartmentService.addApartment(apartment);
+        if (!added) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }
