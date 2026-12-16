@@ -1,53 +1,55 @@
 package com.tomek.rentalmanager;
 
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ApartmentService {
-    private List<Apartment> apartments = new ArrayList<>();
+    private final ApartmentRepository apartmentRepository;
+        public ApartmentService(ApartmentRepository apartmentRepository) {
+            this.apartmentRepository = apartmentRepository;
+    }
 
     public boolean addApartment(Apartment apartment) {
         if (findApartmentById(apartment.getId()) == null) {
-            apartments.add(apartment);
+            apartmentRepository.save(apartment);
             return true;
         }
         return false;
     }
 
+    public void saveApartment(Apartment apartment) {
+        apartmentRepository.save(apartment);
+    }
+
     public int calculateTotalBeds() {
         int totalBeds = 0;
-        for (Apartment apartment : apartments) {
+        for (Apartment apartment : apartmentRepository.findAll()) {
             totalBeds += apartment.calculateBedsCount();
         }
         return totalBeds;
     }
 
     public Apartment findApartmentById(int id) {
-        for (Apartment apartment : apartments) {
-            if (apartment.getId() == id) {
-                return apartment;
-            }
-        }
-        return null;
+        return apartmentRepository.findById(id).orElse(null);
     }
 
     public boolean removeApartmentById(int id) {
         Apartment apartment = findApartmentById(id);
         if (apartment != null) {
-            return apartments.remove(apartment);
+            apartmentRepository.deleteById(id);
+            return true;
         }
         return false;
     }
 
     public List<Apartment> getAllApartments() {
-        return new ArrayList<>(apartments);
+        return apartmentRepository.findAll();
     }
 
     public int calculateTotalRooms() {
         int totalRooms = 0;
-        for (Apartment apartment : apartments) {
+        for (Apartment apartment : apartmentRepository.findAll()) {
             totalRooms += apartment.calculateRoomsCount();
         }
         return totalRooms;
@@ -73,8 +75,8 @@ public class ApartmentService {
         }
         apartment.setName(updatedApartment.getName());
         apartment.setFloor(updatedApartment.getFloor());
+        apartmentRepository.save(apartment);
         return true;
     }
-
 
 }

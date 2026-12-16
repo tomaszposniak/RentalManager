@@ -11,3 +11,10 @@ build/
 # System
 .DS_Store
 Thumbs.db
+
+# Local H2 database
+/data/
+
+# Build output
+/target/
+/out/

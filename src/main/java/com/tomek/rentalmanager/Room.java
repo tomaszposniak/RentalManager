@@ -1,9 +1,16 @@
 package com.tomek.rentalmanager;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 
+@Entity
 public class Room {
+    @Id
     private int id;
     private String name;
     private int bedsCount;
+
+    public Room() {
+    }
 
     public Room(int id, String name, int bedsCount) {
         this.id = id;
