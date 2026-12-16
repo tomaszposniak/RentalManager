@@ -1,0 +1,112 @@
+package com.tomek.rentalmanager;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.api.Test;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import org.springframework.test.annotation.DirtiesContext;
+
+
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@AutoConfigureMockMvc
+@SpringBootTest
+public class ApartmentControllerTest {
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void shouldReturn200WhenGettingApartments() throws Exception {
+        mockMvc.perform(get("/api/apartments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[0].id").value(1));
+
+        }
+
+    @Test
+    void shouldReturnApartmentById() throws Exception {
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(2))
+                .andExpect(jsonPath("$.name").value("Mieszkanie 2"));
+    }
+
+    @Test
+    void shouldReturn404WhenApartmentDoesNotExist() throws Exception {
+        mockMvc.perform(get("/api/apartments/999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldCreateApartment() throws Exception {
+        String json = """
+        {
+          "id": 10,
+          "name": "Mieszkanie testowe",
+          "floor": "Parter",
+          "rooms": []
+        }
+        """;
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get("/api/apartments/10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.name").value("Mieszkanie testowe"));
+    }
+
+    @Test
+    void shouldReturn409WhenApartmentAlreadyExists() throws Exception {
+        String json = """
+        {
+          "id": 1,
+          "name": "Duplikat mieszkania",
+          "floor": "Parter",
+          "rooms": []
+          }
+        """;
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void shouldUpdateApartment() throws Exception {
+        String json = """
+                {
+                  "name": "Mieszkanie po remoncie",
+                  "floor": "Piętro"
+                  }
+                """;
+        mockMvc.perform(put("/api/apartments/2")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Mieszkanie po remoncie"))
+                .andExpect(jsonPath("$.floor").value("Piętro"))
+                .andExpect(jsonPath("$.id").value(2));
+    }
+    @Test
+    void shouldDeleteApartment() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isNotFound());
+    }
+
+
+}
