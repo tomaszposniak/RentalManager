@@ -140,7 +140,52 @@ public class ApartmentControllerTest {
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
                         .value(org.hamcrest.Matchers.hasItem(2)));
     }
+    @Test
+    void shouldReturn400WhenCreatingApartmentWithZeroBeds() throws Exception {
+        String json = """
+            {
+              "id": 20,
+              "name": "Mieszkanie testowe",
+              "floor": "Parter",
+              "rooms": [
+                {
+                  "id": 30,
+                  "name": "Pokój testowy",
+                  "bedsCount": 0
+                }
+              ]
+            }
+            """;
 
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
+    }
+    @Test
+    void shouldReturn400WhenCreatingApartmentWithNegativeBeds() throws Exception {
+        String json = """
+            {
+              "id": 21,
+              "name": "Mieszkanie testowe",
+              "floor": "Parter",
+              "rooms": [
+                {
+                  "id": 31,
+                  "name": "Pokój testowy",
+                  "bedsCount": -3
+                }
+              ]
+            }
+            """;
+
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/21"))
+                .andExpect(status().isNotFound());
+    }
 
 
 

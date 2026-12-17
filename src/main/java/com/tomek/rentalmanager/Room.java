@@ -31,8 +31,10 @@ public class Room {
     }
 
     public void setBedsCount(int bedsCount) {
-        if (bedsCount < 0) {
-            throw new IllegalArgumentException("Beds count cannot be negative");
+        if (bedsCount < 1) {
+            throw new IllegalArgumentException(
+                    "Liczba łóżek musi wynosić co najmniej 1"
+            );
         }
         this.bedsCount = bedsCount;
     }
