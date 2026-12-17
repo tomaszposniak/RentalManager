@@ -63,5 +63,21 @@ public class ApartmentController {
         }
         return ResponseEntity.noContent().build();
     }
+    @PutMapping("/api/apartments/{apartmentId}/rooms/{roomId}/beds")
+    public ResponseEntity<Void> updateRoomBeds(
+            @PathVariable int apartmentId,
+            @PathVariable int roomId,
+            @RequestBody int bedsCount) {
+
+        boolean updated = apartmentService.updateRoomBeds(
+                apartmentId, roomId, bedsCount);
+
+        if (!updated) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok().build();
+    }
+
 
 }

@@ -64,7 +64,9 @@ public class ApartmentService {
         if (room == null) {
             return false;
         }
-    room.setBedsCount(newBedsCount);
+        room.setBedsCount(newBedsCount);
+        apartmentRepository.save(apartment);
+
         return true;
     }
 

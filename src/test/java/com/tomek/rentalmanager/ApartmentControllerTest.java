@@ -100,12 +100,26 @@ public class ApartmentControllerTest {
                 .andExpect(jsonPath("$.floor").value("Piętro"))
                 .andExpect(jsonPath("$.id").value(2));
     }
+
     @Test
     void shouldDeleteApartment() throws Exception {
         mockMvc.perform(delete("/api/apartments/4"))
                 .andExpect(status().isNoContent());
         mockMvc.perform(get("/api/apartments/4"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldUpdateRoomBeds() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(5)));
     }
 
 
