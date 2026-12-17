@@ -69,14 +69,19 @@ public class ApartmentController {
             @PathVariable int roomId,
             @RequestBody int bedsCount) {
 
-        boolean updated = apartmentService.updateRoomBeds(
-                apartmentId, roomId, bedsCount);
+        try {
+            boolean updated = apartmentService.updateRoomBeds(
+                    apartmentId, roomId, bedsCount);
 
-        if (!updated) {
-            return ResponseEntity.notFound().build();
+            if (!updated) {
+                return ResponseEntity.notFound().build();
+            }
+
+            return ResponseEntity.ok().build();
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
         }
-
-        return ResponseEntity.ok().build();
     }
 
 

@@ -56,6 +56,11 @@ public class ApartmentService {
     }
 
     public boolean updateRoomBeds(int apartmentId, int roomId, int newBedsCount) {
+        if (newBedsCount < 1) {
+            throw new IllegalArgumentException(
+                    "Liczba łóżek musi wynosić co najmniej 1"
+            );
+        }
         Apartment apartment = findApartmentById(apartmentId);
         if (apartment == null) {
             return false;
