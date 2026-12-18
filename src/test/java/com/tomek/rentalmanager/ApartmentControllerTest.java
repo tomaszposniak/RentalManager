@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import org.springframework.test.annotation.DirtiesContext;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -126,7 +127,10 @@ public class ApartmentControllerTest {
         mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("0"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(
+                        "Liczba łóżek musi wynosić co najmniej 1"
+                ));
     }
 
     @Test
@@ -134,7 +138,8 @@ public class ApartmentControllerTest {
         mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("-3"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Liczba łóżek musi wynosić co najmniej 1"));
         mockMvc.perform(get("/api/apartments/2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
