@@ -1,4 +1,11 @@
 package com.tomek.rentalmanager;
 
-public record ErrorResponse(String message) {
+import java.time.Instant;
+
+public record ErrorResponse(
+        int status,
+        String message,
+        Instant timestamp,
+        String path
+) {
 }

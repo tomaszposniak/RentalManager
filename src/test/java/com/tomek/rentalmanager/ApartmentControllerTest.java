@@ -14,6 +14,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import org.springframework.test.annotation.DirtiesContext;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.hamcrest.Matchers.matchesPattern;
+import java.time.Instant;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -128,8 +131,24 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("0"))
                 .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.path")
+                        .value("/api/apartments/2/rooms/3/beds"))
+                .andExpect(jsonPath("$.timestamp")
+                        .value(matchesPattern(
+                                "\\d{4}-\\d{2}-\\d{2}T.*Z"
+                        )))
                 .andExpect(jsonPath("$.message")
-                        .value("Liczba łóżek musi wynosić co najmniej 1"));
+                        .value("Liczba łóżek musi wynosić co najmniej 1"))
+        .andExpect(result -> {
+            String response = result.getResponse().getContentAsString();
+            String timestamp = com.jayway.jsonpath.JsonPath
+                    .read(response, "$.timestamp");
+            assertDoesNotThrow(() -> Instant.parse(timestamp));
+        });
+
     }
 
     @Test
@@ -138,6 +157,11 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("-3"))
                 .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.path")
+                        .value("/api/apartments/2/rooms/3/beds"))
                 .andExpect(jsonPath("$.message")
                         .value("Liczba łóżek musi wynosić co najmniej 1"));
         mockMvc.perform(get("/api/apartments/2"))
