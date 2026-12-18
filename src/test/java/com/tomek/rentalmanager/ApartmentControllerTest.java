@@ -620,6 +620,126 @@ public class ApartmentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
                         .value(org.hamcrest.Matchers.hasItem(2)));
-
     }
+
+    @Test
+    void shouldReturn404WhenApartmentIdIsNegative() throws Exception {
+        mockMvc.perform(put("/api/apartments/-1/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn404WhenRoomIdIsNegative() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/-1/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn404WhenApartmentIdIsZero() throws Exception {
+        mockMvc.perform(put("/api/apartments/0/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn404WhenRoomIdIsZero() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/0/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenApartmentIdIsText() throws Exception {
+        mockMvc.perform(put("/api/apartments/abc/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenRoomIdIsText() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/abc/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenApartmentIdIsDecimal() throws Exception {
+        mockMvc.perform(put("/api/apartments/2.5/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenRoomIdIsDecimal() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3.5/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenApartmentIdExceedsIntegerMax() throws Exception {
+        mockMvc.perform(put("/api/apartments/2147483648/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenRoomIdExceedsIntegerMax() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/2147483648/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
 }
