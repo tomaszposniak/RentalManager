@@ -119,7 +119,6 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isOk());
-
         mockMvc.perform(get("/api/apartments/2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
@@ -148,10 +147,7 @@ public class ApartmentControllerTest {
                     .read(response, "$.timestamp");
             assertDoesNotThrow(() -> Instant.parse(timestamp));
         });
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
 
 
     }
@@ -169,10 +165,7 @@ public class ApartmentControllerTest {
                         .value("/api/apartments/2/rooms/3/beds"))
                 .andExpect(jsonPath("$.message")
                         .value("Liczba łóżek musi wynosić co najmniej 1"));
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
     @Test
     void shouldReturn400WhenCreatingApartmentWithZeroBeds() throws Exception {
@@ -266,10 +259,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -278,10 +268,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -360,10 +347,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("-2147483649"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -371,10 +355,7 @@ public class ApartmentControllerTest {
         mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
     @Test
     void shouldReturn400WhenBedsCountIsNull() throws Exception {
@@ -390,10 +371,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"abc\""))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
     @Test
     void shouldReturn400WhenBedsCountIsDecimal() throws Exception {
@@ -401,10 +379,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("2.5"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
     @Test
     void shouldReturn400WhenBedsCountIsOnePointZero() throws Exception {
@@ -412,10 +387,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("1.0"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -424,10 +396,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"5\""))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -436,10 +405,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("true"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -448,10 +414,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{invalid json}"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -460,10 +423,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -472,10 +432,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[]"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -484,10 +441,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[5]"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -496,20 +450,14 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"bedsCount\":5}"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
     @Test
     void shouldReturn415WhenContentTypeIsMissing() throws Exception {
         mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -518,10 +466,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
     @Test
     void shouldReturn415WhenContentTypeIsXml() throws Exception {
@@ -529,10 +474,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_XML)
                         .content("<bedsCount>5</bedsCount>"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -541,10 +483,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_OCTET_STREAM)
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
 
@@ -554,10 +493,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .content("bedsCount=5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
 
@@ -567,10 +503,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
 
@@ -580,10 +513,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.TEXT_HTML)
                         .content("<p>5</p>"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -592,10 +522,7 @@ public class ApartmentControllerTest {
                         .contentType("application/unknown")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -604,10 +531,7 @@ public class ApartmentControllerTest {
                         .contentType("text/csv")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -616,10 +540,7 @@ public class ApartmentControllerTest {
                         .contentType("application/javascript")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -628,10 +549,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -640,10 +558,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -652,10 +567,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -664,10 +576,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -676,10 +585,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -688,10 +594,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -700,10 +603,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -712,10 +612,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -724,10 +621,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+        assertRoomBedsCount(2);
     }
 
     @Test
@@ -736,10 +630,14 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
+        assertRoomBedsCount(2);
+    }
+
+    private void assertRoomBedsCount(int expectedBedsCount) throws Exception {
         mockMvc.perform(get("/api/apartments/2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(2)));
+                        .value(org.hamcrest.Matchers.hasItem(expectedBedsCount)));
     }
 
 }
