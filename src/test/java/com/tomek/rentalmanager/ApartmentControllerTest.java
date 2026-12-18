@@ -680,6 +680,175 @@ public class ApartmentControllerTest {
         assertRoomBedsCount(4, 6, 8);
     }
 
+    @Test
+    void shouldReturn404WhenRoomBelongsToAnotherApartment() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/5/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("9"))
+                .andExpect(status().isNotFound());
+        assertRoomBedsCount(2, 3, 2);
+        assertRoomBedsCount(3, 5, 3);
+    }
+
+    @Test
+    void shouldReturn404WhenRoomBelongsToDifferentApartment() throws Exception {
+        mockMvc.perform(put("/api/apartments/3/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("9"))
+                .andExpect(status().isNotFound());
+        assertRoomBedsCount(2, 3, 2);
+        assertRoomBedsCount(3, 5, 3);
+    }
+
+    @Test
+    void shouldUpdateTwoRoomsInSameApartment() throws Exception {
+        mockMvc.perform(put("/api/apartments/3/rooms/4/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("7"))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/apartments/3/rooms/5/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("8"))
+                .andExpect(status().isOk());
+        assertRoomBedsCount(3, 4, 7);
+        assertRoomBedsCount(3, 5, 8);
+    }
+
+    @Test
+    void shouldUpdateSameRoomMultipleTimes() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 5);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("7"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 7);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("3"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 3);
+    }
+
+    @Test
+    void shouldAllowUpdatingBedsWithSameValue() throws Exception {
+        assertRoomBedsCount(2, 3, 2);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("2"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 2);
+    }
+    @Test
+    void shouldBeIdempotentWhenUpdatingRoomBeds() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 5);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 5);
+    }
+
+    @Test
+    void shouldAllowValidUpdateAfterInvalidRequest() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("0"))
+                .andExpect(status().isBadRequest());
+
+        assertRoomBedsCount(2, 3, 2);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 5);
+    }
+
+    @Test
+    void shouldKeepValidUpdateAfterInvalidRequest() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 5);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("0"))
+                .andExpect(status().isBadRequest());
+
+        assertRoomBedsCount(2, 3, 5);
+    }
+
+    @Test
+    void shouldKeepBedsCountAfterMultipleInvalidRequests() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("0"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("-1"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("2.5"))
+                .andExpect(status().isBadRequest());
+
+        assertRoomBedsCount(2, 3, 2);
+    }
+
+    @Test
+    void shouldAllowValidUpdateAfterMultipleInvalidRequests() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("0"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("-1"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("2.5"))
+                .andExpect(status().isBadRequest());
+
+        assertRoomBedsCount(2, 3, 2);
+
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("6"))
+                .andExpect(status().isOk());
+
+        assertRoomBedsCount(2, 3, 6);
+    }
+
+
+
 
 
 }
