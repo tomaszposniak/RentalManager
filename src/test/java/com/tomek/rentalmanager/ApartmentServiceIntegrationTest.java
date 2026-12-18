@@ -3,12 +3,11 @@ package com.tomek.rentalmanager;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import jakarta.persistence.EntityManager;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import static org.junit.jupiter.api.Assertions.*;
 
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -42,8 +41,26 @@ public class ApartmentServiceIntegrationTest {
                 3
         );
         assertEquals(5, bedsCountFromDatabase);
+            }
+    @Test
+    void shouldReturnFalseWhenRoomDoesNotExist() {
+        boolean updated = apartmentService.updateRoomBeds(2, 9999, 5);
 
-
-
+        assertFalse(updated);
     }
+
+    @Test
+    void shouldReturnFalseWhenApartmentDoesNotExist() {
+        boolean updated = apartmentService.updateRoomBeds(9999, 3, 5);
+
+        assertFalse(updated);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenBedsCountIsZero() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            apartmentService.updateRoomBeds(2, 3, 0);
+        });
+    }
+
 }
