@@ -116,7 +116,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isOk());
-        assertRoomBedsCount(5);
+        assertRoomBedsCount(2, 3, 5);
     }
     @Test
     void shouldReturn400WhenBedsCountIsZero() throws Exception {
@@ -141,7 +141,7 @@ public class ApartmentControllerTest {
                     .read(response, "$.timestamp");
             assertDoesNotThrow(() -> Instant.parse(timestamp));
         });
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
 
 
     }
@@ -159,7 +159,7 @@ public class ApartmentControllerTest {
                         .value("/api/apartments/2/rooms/3/beds"))
                 .andExpect(jsonPath("$.message")
                         .value("Liczba łóżek musi wynosić co najmniej 1"));
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
     @Test
     void shouldReturn400WhenCreatingApartmentWithZeroBeds() throws Exception {
@@ -253,7 +253,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -262,7 +262,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -281,7 +281,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("1"))
                 .andExpect(status().isOk());
-        assertRoomBedsCount(1);
+        assertRoomBedsCount(2, 3, 1);
     }
 
     @Test
@@ -290,7 +290,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("100"))
                 .andExpect(status().isOk());
-        assertRoomBedsCount(100);
+        	assertRoomBedsCount(2, 3, 100);
     }
 
     @Test
@@ -299,7 +299,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(String.valueOf(Integer.MAX_VALUE)))
                 .andExpect(status().isOk());
-        assertRoomBedsCount(Integer.MAX_VALUE);
+        assertRoomBedsCount(2, 3, Integer.MAX_VALUE);
     }
 
     @Test
@@ -331,7 +331,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("-2147483649"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -339,7 +339,7 @@ public class ApartmentControllerTest {
         mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
     @Test
     void shouldReturn400WhenBedsCountIsNull() throws Exception {
@@ -355,7 +355,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"abc\""))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
     @Test
     void shouldReturn400WhenBedsCountIsDecimal() throws Exception {
@@ -363,7 +363,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("2.5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
     @Test
     void shouldReturn400WhenBedsCountIsOnePointZero() throws Exception {
@@ -371,7 +371,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("1.0"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -380,7 +380,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("\"5\""))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -389,7 +389,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("true"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -398,7 +398,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{invalid json}"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -407,7 +407,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -416,7 +416,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[]"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -425,7 +425,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[5]"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -434,14 +434,14 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"bedsCount\":5}"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
     @Test
     void shouldReturn415WhenContentTypeIsMissing() throws Exception {
         mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -450,7 +450,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
     @Test
     void shouldReturn415WhenContentTypeIsXml() throws Exception {
@@ -458,7 +458,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_XML)
                         .content("<bedsCount>5</bedsCount>"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -467,7 +467,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_OCTET_STREAM)
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
 
@@ -477,7 +477,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .content("bedsCount=5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
 
@@ -487,7 +487,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
 
@@ -497,7 +497,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.TEXT_HTML)
                         .content("<p>5</p>"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -506,7 +506,7 @@ public class ApartmentControllerTest {
                         .contentType("application/unknown")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -515,7 +515,7 @@ public class ApartmentControllerTest {
                         .contentType("text/csv")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -524,7 +524,7 @@ public class ApartmentControllerTest {
                         .contentType("application/javascript")
                         .content("5"))
                 .andExpect(status().isUnsupportedMediaType());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -533,7 +533,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -542,7 +542,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -551,7 +551,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -560,7 +560,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isNotFound());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -569,7 +569,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -578,7 +578,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -587,7 +587,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -596,7 +596,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -605,7 +605,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
     @Test
@@ -614,14 +614,72 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isBadRequest());
-        assertRoomBedsCount(2);
+        assertRoomBedsCount(2, 3, 2);
     }
 
-    private void assertRoomBedsCount(int expectedBedsCount) throws Exception {
-        mockMvc.perform(get("/api/apartments/2"))
+    private void assertRoomBedsCount(
+            int apartmentId,
+            int roomId,
+            int expectedBedsCount) throws Exception {
+
+        mockMvc.perform(get("/api/apartments/" + apartmentId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                .andExpect(jsonPath("$.rooms[?(@.id == " + roomId + ")].bedsCount")
                         .value(org.hamcrest.Matchers.hasItem(expectedBedsCount)));
     }
+
+    @Test
+    void shouldVerifyBedsCountInAnotherApartment() throws Exception {
+        assertRoomBedsCount(3, 5, 3);
+    }
+
+    @Test
+    void shouldUpdateBedsInApartmentThree() throws Exception {
+        mockMvc.perform(put("/api/apartments/3/rooms/5/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("6"))
+                .andExpect(status().isOk());
+        assertRoomBedsCount(3, 5, 6);
+    }
+
+    @Test
+    void shouldNotChangeOtherRoomWhenUpdatingBeds() throws Exception {
+        mockMvc.perform(put("/api/apartments/3/rooms/5/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("6"))
+                .andExpect(status().isOk());
+        assertRoomBedsCount(3, 5, 6);
+        assertRoomBedsCount(3, 4, 4);
+    }
+
+    @Test
+    void shouldNotChangeOtherApartmentWhenUpdatingBeds() throws Exception {
+        mockMvc.perform(put("/api/apartments/3/rooms/5/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("6"))
+                .andExpect(status().isOk());
+        assertRoomBedsCount(3, 5, 6);
+        assertRoomBedsCount(2, 3, 2);
+    }
+
+    @Test
+    void shouldUpdateBedsInApartmentOne() throws Exception {
+        mockMvc.perform(put("/api/apartments/1/rooms/1/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("7"))
+                .andExpect(status().isOk());
+        assertRoomBedsCount(1, 1, 7);
+    }
+
+    @Test
+    void shouldUpdateBedsInApartmentFour() throws Exception {
+        mockMvc.perform(put("/api/apartments/4/rooms/6/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("8"))
+                .andExpect(status().isOk());
+        assertRoomBedsCount(4, 6, 8);
+    }
+
+
 
 }
