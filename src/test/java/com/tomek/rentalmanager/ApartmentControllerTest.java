@@ -128,9 +128,8 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("0"))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string(
-                        "Liczba łóżek musi wynosić co najmniej 1"
-                ));
+                .andExpect(jsonPath("$.message")
+                        .value("Liczba łóżek musi wynosić co najmniej 1"));
     }
 
     @Test
@@ -139,7 +138,8 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("-3"))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Liczba łóżek musi wynosić co najmniej 1"));
+                .andExpect(jsonPath("$.message")
+                        .value("Liczba łóżek musi wynosić co najmniej 1"));
         mockMvc.perform(get("/api/apartments/2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")

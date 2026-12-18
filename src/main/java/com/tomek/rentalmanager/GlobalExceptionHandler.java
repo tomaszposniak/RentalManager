@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgumentException(
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(
             IllegalArgumentException exception) {
 
-        return ResponseEntity.badRequest().body(exception.getMessage());
+        ErrorResponse error = new ErrorResponse(exception.getMessage());
+
+        return ResponseEntity.badRequest().body(error);
     }
 }
