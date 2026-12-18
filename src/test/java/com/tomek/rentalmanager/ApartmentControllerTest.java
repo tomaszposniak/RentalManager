@@ -846,9 +846,215 @@ public class ApartmentControllerTest {
 
         assertRoomBedsCount(2, 3, 6);
     }
+    @Test
+    void shouldReturn404WhenUpdatingRoomAfterApartmentDeletion() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(put("/api/apartments/4/rooms/6/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturn404WhenDeletingApartmentTwice() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturn404WhenUpdatingDeletedApartment() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        String json = """
+            {
+              "name": "Mieszkanie po zmianie",
+              "floor": "Piętro"
+            }
+            """;
+
+        mockMvc.perform(put("/api/apartments/4")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldAllowRecreatingApartmentAfterDeletion() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        String json = """
+            {
+              "id": 4,
+              "name": "Nowe mieszkanie 4",
+              "floor": "Parter",
+              "rooms": []
+            }
+            """;
+
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Nowe mieszkanie 4"))
+                .andExpect(jsonPath("$.floor").value("Parter"));
+    }
+
+    @Test
+    void shouldDeleteRecreatedApartment() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        String json = """
+            {
+              "id": 4,
+              "name": "Nowe mieszkanie 4",
+              "floor": "Parter",
+              "rooms": []
+            }
+            """;
+
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldDecreaseApartmentCountAfterDeletion() throws Exception {
+        mockMvc.perform(get("/api/apartments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4));
+
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/apartments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3));
+    }
+
+    @Test
+    void shouldRestoreApartmentCountAfterRecreation() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/apartments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3));
+
+        String json = """
+            {
+              "id": 4,
+              "name": "Odtworzone mieszkanie",
+              "floor": "Parter",
+              "rooms": []
+            }
+            """;
+
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/apartments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4));
+    }
+
+    @Test
+    void shouldNotChangeOtherApartmentsAfterRecreation() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        String json = """
+            {
+              "id": 4,
+              "name": "Odtworzone mieszkanie",
+              "floor": "Parter",
+              "rooms": []
+            }
+            """;
+
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+
+        assertRoomBedsCount(2, 3, 2);
+        assertRoomBedsCount(3, 5, 3);
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Odtworzone mieszkanie"));
+    }
+
+    @Test
+    void shouldUpdateRecreatedApartment() throws Exception {
+        mockMvc.perform(delete("/api/apartments/4"))
+                .andExpect(status().isNoContent());
+
+        String createJson = """
+            {
+              "id": 4,
+              "name": "Odtworzone mieszkanie",
+              "floor": "Parter",
+              "rooms": []
+            }
+            """;
+
+        mockMvc.perform(post("/api/apartments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createJson))
+                .andExpect(status().isCreated());
+
+        String updateJson = """
+            {
+              "name": "Mieszkanie po aktualizacji",
+              "floor": "Piętro"
+            }
+            """;
+
+        mockMvc.perform(put("/api/apartments/4")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/apartments/4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Mieszkanie po aktualizacji"))
+                .andExpect(jsonPath("$.floor").value("Piętro"));
+    }
 
 
 
 
 
-}
+
+
+
+    }
