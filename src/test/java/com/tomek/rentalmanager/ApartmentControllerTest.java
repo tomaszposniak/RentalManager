@@ -1,22 +1,19 @@
 package com.tomek.rentalmanager;
 
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.test.web.servlet.MockMvc;
-import org.junit.jupiter.api.Test;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import org.springframework.http.MediaType;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import org.springframework.test.annotation.DirtiesContext;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.hamcrest.Matchers.matchesPattern;
+import org.springframework.test.web.servlet.MockMvc;
+
 import java.time.Instant;
+
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -119,10 +116,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("5"))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(5)));
+        assertRoomBedsCount(5);
     }
     @Test
     void shouldReturn400WhenBedsCountIsZero() throws Exception {
@@ -287,11 +281,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("1"))
                 .andExpect(status().isOk());
-
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(1)));
+        assertRoomBedsCount(1);
     }
 
     @Test
@@ -300,10 +290,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("100"))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(100)));
+        assertRoomBedsCount(100);
     }
 
     @Test
@@ -312,10 +299,7 @@ public class ApartmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(String.valueOf(Integer.MAX_VALUE)))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/apartments/2"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
-                        .value(org.hamcrest.Matchers.hasItem(Integer.MAX_VALUE)));
+        assertRoomBedsCount(Integer.MAX_VALUE);
     }
 
     @Test
