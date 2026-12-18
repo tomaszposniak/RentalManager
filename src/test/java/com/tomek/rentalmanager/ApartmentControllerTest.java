@@ -501,8 +501,125 @@ public class ApartmentControllerTest {
                 .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
                         .value(org.hamcrest.Matchers.hasItem(2)));
     }
+    @Test
+    void shouldReturn415WhenContentTypeIsMissing() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn415WhenContentTypeIsTextPlain() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+    @Test
+    void shouldReturn415WhenContentTypeIsXml() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("<bedsCount>5</bedsCount>"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn415WhenContentTypeIsOctetStream() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
 
 
+    @Test
+    void shouldReturn415WhenContentTypeIsFormUrlEncoded() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .content("bedsCount=5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
 
 
+    @Test
+    void shouldReturn415WhenContentTypeIsMultipart() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+
+    @Test
+    void shouldReturn415WhenContentTypeIsHtml() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.TEXT_HTML)
+                        .content("<p>5</p>"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn415WhenContentTypeIsUnknown() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType("application/unknown")
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn415WhenContentTypeIsCsv() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType("text/csv")
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn415WhenContentTypeIsJavascript() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType("application/javascript")
+                        .content("5"))
+                .andExpect(status().isUnsupportedMediaType());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+
+    }
 }
