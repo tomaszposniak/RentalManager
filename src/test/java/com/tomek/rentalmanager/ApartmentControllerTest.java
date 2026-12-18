@@ -148,6 +148,11 @@ public class ApartmentControllerTest {
                     .read(response, "$.timestamp");
             assertDoesNotThrow(() -> Instant.parse(timestamp));
         });
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+
 
     }
 
@@ -189,8 +194,29 @@ public class ApartmentControllerTest {
         mockMvc.perform(post("/api/apartments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.timestamp")
+                        .value(matchesPattern(
+                                "\\d{4}-\\d{2}-\\d{2}T.*Z"
+                        )))
+                .andExpect(result -> {
+                    String response = result.getResponse().getContentAsString();
+
+                    String timestamp = com.jayway.jsonpath.JsonPath
+                            .read(response, "$.timestamp");
+
+                    assertDoesNotThrow(() -> Instant.parse(timestamp));
+                })
+                .andExpect(jsonPath("$.path").value("/api/apartments"))
+                .andExpect(jsonPath("$.message")
+                        .value("Liczba łóżek musi wynosić co najmniej 1"));
+        mockMvc.perform(get("/api/apartments/20"))
+                .andExpect(status().isNotFound());
     }
+
     @Test
     void shouldReturn400WhenCreatingApartmentWithNegativeBeds() throws Exception {
         String json = """
@@ -211,10 +237,78 @@ public class ApartmentControllerTest {
         mockMvc.perform(post("/api/apartments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.timestamp")
+                        .value(matchesPattern(
+                                "\\d{4}-\\d{2}-\\d{2}T.*Z"
+                        )))
+                .andExpect(result -> {
+                    String response = result.getResponse().getContentAsString();
+
+                    String timestamp = com.jayway.jsonpath.JsonPath
+                            .read(response, "$.timestamp");
+
+                    assertDoesNotThrow(() -> Instant.parse(timestamp));
+                })
+                .andExpect(jsonPath("$.path").value("/api/apartments"))
+                .andExpect(jsonPath("$.message")
+                        .value("Liczba łóżek musi wynosić co najmniej 1"));
         mockMvc.perform(get("/api/apartments/21"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void shouldReturn404WhenUpdatingNonExistingRoom() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/9999/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn404WhenUpdatingRoomInNonExistingApartment() throws Exception {
+        mockMvc.perform(put("/api/apartments/9999/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("5"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(2)));
+    }
+
+    @Test
+    void shouldReturn400WhenBedsCountIsMinusOne() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message")
+                        .value("Liczba łóżek musi wynosić co najmniej 1"));
+    }
+    @Test
+    void shouldAllowOneBed() throws Exception {
+        mockMvc.perform(put("/api/apartments/2/rooms/3/beds")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("1"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/apartments/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rooms[?(@.id == 3)].bedsCount")
+                        .value(org.hamcrest.Matchers.hasItem(1)));
+    }
+
+
+
 
 
 
